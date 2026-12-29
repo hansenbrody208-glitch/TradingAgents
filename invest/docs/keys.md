@@ -29,11 +29,11 @@ Create these when you like. The app does not read them yet.
 
 | Name | Where to get it | Used for |
 |---|---|---|
-| `FINNHUB_API_KEY` | https://finnhub.io/register | Quotes, earnings dates |
+| `FINNHUB_API_KEY` | https://finnhub.io/register. You certify that this is for personal, non-professional use | Quotes, earnings dates |
 | `TIINGO_API_KEY` | https://www.tiingo.com/account/api/token | Daily history |
 | `TWELVE_DATA_API_KEY` | https://twelvedata.com/register | Backup quotes and history. Leave this one until its terms are checked: the free plan may not allow prices on a screen |
 | `FMP_API_KEY` | https://site.financialmodelingprep.com/register | Backup fundamentals |
-| `SEC_USER_AGENT` | Not a key. A name and contact address, which the SEC asks for | Filings |
+| `SEC_USER_AGENT` | Not a key. A name and contact address. The SEC refuses requests without one | Filings, and checking your tickers |
 
 They will go in `apps/web/.env.local`, and on Vercel under Settings, Environment Variables. FRED is not on the list: [data-sources.md](data-sources.md) says why.
 
