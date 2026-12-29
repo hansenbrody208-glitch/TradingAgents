@@ -1,15 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
-import { connect } from "@invest/db";
-import type { Page } from "@playwright/test";
 import { sql } from "drizzle-orm";
 import { expect, numbersWithoutStatus, SCREENS, smallTargets, test } from "../support";
-import { countEmails, emptyMailbox, readEmail } from "./mailbox";
-
-const OWNER = "owner@example.com";
-const STRANGER = "stranger@example.com";
+import { listEmails } from "./mailbox";
+import { admin, askForCode, OWNER, readEmail, STRANGER, signIn, startFresh, typeCode } from "./session";
 
 const {
-  MIGRATION_DATABASE_URL = "",
   SITE_URL = "",
   SUPABASE_URL = "",
   SUPABASE_PUBLISHABLE_KEY = "",
@@ -17,35 +12,8 @@ const {
   DATABASE_URL = "",
   APP_SECRET = "",
 } = process.env;
-const admin = connect(MIGRATION_DATABASE_URL, { maxConnections: 1 });
-
-/** No earlier attempts, no email sent a moment ago, nothing in the mailbox. */
-async function startFresh() {
-  await admin.db.execute(sql`delete from ops.rate_limits`);
-  await admin.db.execute(sql`update auth.users set recovery_sent_at = null, confirmation_sent_at = null`);
-  await emptyMailbox();
-}
 
 test.beforeEach(startFresh);
-test.afterAll(() => admin.close());
-
-async function askForCode(page: Page, email: string) {
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in code" }).click();
-}
-
-async function typeCode(page: Page, code: string) {
-  await page.getByLabel("Code from the email").fill(code);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-}
-
-async function signIn(page: Page, path = "/") {
-  await page.goto(path);
-  await askForCode(page, OWNER);
-  await expect(page.getByLabel("Code from the email")).toBeVisible();
-  await typeCode(page, (await readEmail()).code);
-  await page.waitForURL(path);
-}
 
 test("nothing is open without signing in", async ({ page, request }) => {
   for (const path of SCREENS) {
@@ -148,7 +116,7 @@ test("another address gets the same answer, and no email", async ({ page }) => {
   await expect(page.getByText(`If ${STRANGER} can sign in here`, { exact: false })).toBeVisible();
   await typeCode(page, "123456");
   await expect(page.getByText("That code is wrong or has expired.")).toBeVisible();
-  expect(await countEmails()).toBe(0);
+  expect(await listEmails()).toEqual([]);
 });
 
 test("a wrong code is refused", async ({ page }) => {
@@ -182,7 +150,7 @@ test("nobody can create an account, even by asking Supabase directly", async ({ 
     const response = await request.post(`${SUPABASE_URL}/auth/v1/${path}`, { headers, data });
     expect(response.ok(), `${path} answered ${response.status()}`).toBe(false);
   }
-  expect(await countEmails()).toBe(0);
+  expect(await listEmails()).toEqual([]);
   const users = await admin.db.execute<{ email: string }>(sql`select email from auth.users`);
   expect(users.map(({ email }) => email)).toEqual([OWNER]);
 });

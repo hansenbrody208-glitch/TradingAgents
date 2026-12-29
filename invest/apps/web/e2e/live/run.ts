@@ -5,7 +5,9 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
+import { emptyMailbox, listEmails, openEmail } from "./mailbox";
 
 const ROOT = path.join(import.meta.dirname, "../../../..");
 const SUPABASE = ["--yes", "supabase@3.8.0"];
@@ -22,15 +24,9 @@ const NOT_NEEDED = [
   "vector",
 ];
 
-function run(
-  command: string,
-  args: string[],
-  env: Record<string, string> = {},
-  output: "show" | "read" = "show",
-) {
+function run(command: string, args: string[], output: "show" | "read" = "show"): string {
   const result = spawnSync(command, args, {
     cwd: ROOT,
-    env: { DO_NOT_TRACK: "1", ...process.env, ...env },
     stdio: ["ignore", output === "read" ? "pipe" : "inherit", "inherit"],
     encoding: "utf8",
   });
@@ -47,15 +43,36 @@ const stackSchema = z.object({
   SECRET_KEY: z.string(),
 });
 
-run("npx", [...SUPABASE, "start", "-x", NOT_NEEDED.join(",")], {}, "read");
-const stack = stackSchema.parse(JSON.parse(run("npx", [...SUPABASE, "status", "-o", "json"], {}, "read")));
+/**
+ * On a new stack, the mailer starts before the server that hands it our email, and sends Supabase's own text until
+ * it asks again ten seconds later. That text has no code in it.
+ */
+async function waitForOurEmail(owner: string, { API_URL, PUBLISHABLE_KEY }: z.infer<typeof stackSchema>) {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    await emptyMailbox();
+    await fetch(`${API_URL}/auth/v1/otp`, {
+      method: "POST",
+      headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ email: owner, create_user: false }),
+    });
+    // Also the least time Supabase leaves between two emails to one address.
+    await sleep(1100);
+    const [email] = await listEmails();
+    if (email && (await openEmail(email.ID)).code) return;
+  }
+  throw new Error("Supabase never sent the email in supabase/templates/sign-in.html");
+}
+
+process.env.DO_NOT_TRACK = "1";
+run("npx", [...SUPABASE, "start", "-x", NOT_NEEDED.join(",")], "read");
+const stack = stackSchema.parse(JSON.parse(run("npx", [...SUPABASE, "status", "-o", "json"], "read")));
 
 const appDatabase = new URL(stack.DB_URL);
 appDatabase.username = "app_server";
 appDatabase.password = randomBytes(24).toString("hex");
 
 // Every setting is given here, so nothing from .env.local or .env.setup can point these tests at a real project.
-const env = {
+Object.assign(process.env, {
   E2E_LIVE: "1",
   APP_MODE: "",
   SUPABASE_URL: stack.API_URL,
@@ -68,8 +85,9 @@ const env = {
   SITE_URL: "http://localhost:3000",
   APP_SECRET: randomBytes(32).toString("hex"),
   MAILPIT_URL: stack.MAILPIT_URL,
-};
+});
 
-run("npm", ["run", "db:setup"], env);
-run("npm", ["run", "db:seed", "--", "seed/portfolio.example.json"], env);
-run("npm", ["run", "e2e", "--", ...process.argv.slice(2)], env);
+run("npm", ["run", "db:setup"]);
+run("npm", ["run", "db:seed", "--", "seed/portfolio.example.json"]);
+await waitForOurEmail("owner@example.com", stack);
+run("npm", ["run", "e2e", "--", ...process.argv.slice(2)]);

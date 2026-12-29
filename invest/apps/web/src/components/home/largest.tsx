@@ -33,7 +33,7 @@ export function LargestPositions({ portfolio }: { portfolio: Portfolio }) {
         id="largest"
         title="Largest positions"
         aside={
-          <p className="flex min-h-11 items-center gap-1.5 text-xs text-soft">
+          <p className="flex items-center gap-1.5 text-xs text-soft">
             Weights <ScopeChip />
           </p>
         }

@@ -93,7 +93,7 @@ export function TopNav() {
             <Link
               href={href}
               aria-current={current ? "page" : undefined}
-              className="flex h-12 items-center border-b-2 border-transparent text-sm text-soft hover:text-ink aria-[current=page]:border-accent aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+              className="flex h-12 items-center border-b-2 border-transparent text-sm text-soft hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
             >
               {name}
             </Link>

@@ -1,31 +1,26 @@
-import { expect } from "@playwright/test";
 import { z } from "zod";
 
-const { MAILPIT_URL = "" } = process.env;
-
-const listSchema = z.object({ messages: z.array(z.object({ ID: z.string() })) });
+const listSchema = z.object({ messages: z.array(z.object({ ID: z.string(), Subject: z.string() })) });
 const messageSchema = z.object({
   Subject: z.string(),
   HTML: z.string(),
   To: z.array(z.object({ Address: z.string() })),
 });
 
-async function messages() {
-  const response = await fetch(`${MAILPIT_URL}/api/v1/messages`);
+/** The local stack's mailbox. It catches every email, so none leaves the computer. */
+const at = (path: string) => `${process.env.MAILPIT_URL}/api/v1/${path}`;
+
+export async function listEmails() {
+  const response = await fetch(at("messages"));
   return listSchema.parse(await response.json()).messages;
 }
 
 export async function emptyMailbox(): Promise<void> {
-  await fetch(`${MAILPIT_URL}/api/v1/messages`, { method: "DELETE" });
+  await fetch(at("messages"), { method: "DELETE" });
 }
 
-export const countEmails = async (): Promise<number> => (await messages()).length;
-
-/** Waits for the one email that was just asked for. */
-export async function readEmail() {
-  await expect.poll(countEmails).toBe(1);
-  const [first] = await messages();
-  const response = await fetch(`${MAILPIT_URL}/api/v1/message/${first?.ID}`);
+export async function openEmail(id: string) {
+  const response = await fetch(at(`message/${id}`));
   const { Subject: subject, HTML: html, To: to } = messageSchema.parse(await response.json());
   return {
     subject,

@@ -51,6 +51,23 @@ test("the navigation reaches every screen and marks the current one", async ({ p
   }
 });
 
+test("a slow screen shows that it is loading, and no numbers", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/portfolio**", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByRole("link", { name: "Portfolio", exact: true }).click();
+  await expect(page.getByRole("main").getByText("Loading")).toBeVisible();
+  await expect(page.locator("main [data-figure]")).toHaveCount(0);
+  release();
+  await expect(page.getByRole("table", { name: "Holdings, All accounts" })).toBeVisible();
+});
+
 test("an address that does not exist gives a 404 and a way back", async ({ page, allowProblem }) => {
   allowProblem(/404/);
   const response = await page.goto("/nothing-here");

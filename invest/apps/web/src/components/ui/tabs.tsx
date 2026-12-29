@@ -42,7 +42,7 @@ export function Tabs({ label, tabs, parameter }: TabsProps) {
           <BaseTabs.Tab
             key={id}
             value={id}
-            className="relative min-h-11 min-w-6 shrink-0 border-b-2 border-transparent text-left text-sm whitespace-nowrap text-soft after:absolute after:-inset-x-2.5 after:inset-y-0 hover:text-ink focus-visible:outline-offset-[-2px] data-active:border-accent data-active:font-semibold data-active:text-ink"
+            className="relative min-h-11 min-w-6 shrink-0 border-b-2 border-transparent text-left text-sm whitespace-nowrap text-soft after:absolute after:-inset-x-2.5 after:inset-y-0 hover:text-ink focus-visible:outline-offset-[-2px] data-active:border-accent data-active:text-ink"
           >
             {name}
           </BaseTabs.Tab>
