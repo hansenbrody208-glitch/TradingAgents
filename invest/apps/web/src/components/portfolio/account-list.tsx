@@ -4,13 +4,17 @@ import Link from "next/link";
 import type { Portfolio } from "@/lib/views";
 import { Change, Money, ScopeChip, StatusScope } from "../ui/figure";
 import { Panel } from "../ui/panel";
+import { Pending } from "../ui/pending";
 
 export function AccountList({ accounts }: { accounts: readonly Portfolio[] }) {
   return (
     <Panel id="accounts" title="Accounts">
       <ul>
         {accounts.map((account) => (
-          <li key={account.id} className="relative border-b border-line py-2 hover:bg-raised">
+          <li
+            key={account.id}
+            className="relative border-b border-line py-2 hover:bg-raised has-data-pending:bg-raised"
+          >
             <AccountRow account={account} />
           </li>
         ))}
@@ -27,6 +31,7 @@ function AccountRow({ account }: { account: Portfolio }) {
       className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
     >
       {name}
+      <Pending />
     </Link>
   );
   if (holdings.length === 0) {

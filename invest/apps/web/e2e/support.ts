@@ -34,7 +34,9 @@ export const SCREENS = ["/", "/portfolio", "/markets", "/settings"] as const;
  * as what they are. Everything else with a digit in it must be a figure, and its chip must be on the page and
  * say the same status as the number.
  */
-export function numbersWithoutStatus(page: Page): Promise<string[]> {
+export async function numbersWithoutStatus(page: Page): Promise<string[]> {
+  // A screen that is still loading has no numbers, so looking at it would prove nothing.
+  await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
   return page.evaluate(() => {
     const isVisible = (element: Element) => {
       const { width, height } = element.getBoundingClientRect();

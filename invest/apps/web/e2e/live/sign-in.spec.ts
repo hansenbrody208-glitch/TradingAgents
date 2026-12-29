@@ -222,6 +222,7 @@ test("signing out closes everything on this device", async ({ page }) => {
 
 test("the sign-in screens are accessible and fit a phone", async ({ page }) => {
   const check = async (name: string) => {
+    await expect(page.getByRole("button").first()).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(
       violations.map(({ id }) => id),

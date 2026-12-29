@@ -1,4 +1,5 @@
 import type { Label, Reading } from "@invest/core";
+import type { Locator, Page } from "@playwright/test";
 import type { HoldingView, Portfolio, PortfolioView } from "../../src/lib/views";
 import { expect, numbersWithoutStatus, test } from "../support";
 
@@ -6,6 +7,14 @@ const MINUTE = 60_000;
 
 // Playwright cannot stand in for the server once the service worker handles the page's requests.
 test.use({ serviceWorkers: "block" });
+
+/** Lets time pass until something shows up. On a slow computer the page may not have started its timer at first. */
+async function passTimeUntil(page: Page, target: Locator): Promise<void> {
+  await expect(async () => {
+    await page.clock.runFor(MINUTE / 2);
+    await expect(target).toBeVisible({ timeout: 100 });
+  }).toPass();
+}
 
 type Relabel = (label: Label, symbol: string | null) => Label;
 
@@ -62,8 +71,7 @@ test.describe("with prices from a live feed", () => {
       await route.fulfill({ json: relabeled(view, live) });
     });
     await page.goto("/portfolio");
-    await page.clock.runFor(MINUTE + 1000);
-    await expect(page.getByRole("button", { name: "Live status of HLDN" })).toBeVisible();
+    await passTimeUntil(page, page.getByRole("button", { name: "Live status of HLDN" }));
     expect(await numbersWithoutStatus(page)).toEqual([]);
 
     // The feed goes quiet. Nothing arrives, and nothing tells the page to change.
@@ -88,8 +96,9 @@ test.describe("with prices from a live feed", () => {
       await route.fulfill({ json: relabeled(view, mixed) });
     });
     await page.goto("/portfolio");
-    await page.clock.runFor(MINUTE + 1000);
-    await page.getByRole("button", { name: "Stale status of All accounts, value" }).click();
+    const total = page.getByRole("button", { name: "Stale status of All accounts, value" });
+    await passTimeUntil(page, total);
+    await total.click();
     await page.clock.runFor(1000);
     await expect(page.getByRole("dialog").getByText("Out of date: KSTL")).toBeVisible();
     await expect(page.getByRole("button", { name: "Live status of HLDN" })).toBeAttached();
@@ -113,10 +122,7 @@ test.describe("when a refresh fails", () => {
       const total = page.getByRole("table").getByRole("row", { name: /^Total/ });
       const before = await total.innerText();
       await page.route("**/api/portfolio", (route) => route.fulfill(answer));
-      await expect(async () => {
-        await page.clock.runFor(30_000);
-        await expect(page.getByText(/^Could not refresh/)).toBeVisible({ timeout: 100 });
-      }).toPass();
+      await passTimeUntil(page, page.getByText(/^Could not refresh/));
       expect(await total.innerText()).toBe(before);
 
       await page.unroute("**/api/portfolio");

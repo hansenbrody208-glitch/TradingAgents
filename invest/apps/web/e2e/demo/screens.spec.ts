@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 import { expect, numbersWithoutStatus, SCREENS, sidewaysScroll, smallTargets, test } from "../support";
 
 const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
@@ -51,27 +52,50 @@ test("every list can be reached with a mouse, however many there are", async ({ 
   test.skip(isMobile, "A finger scrolls the row of tabs");
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/markets");
+  await expect(page.getByRole("tab").first()).toBeVisible();
   const tabs = await page.getByRole("tab").all();
   expect(tabs.length).toBeGreaterThan(5);
   for (const tab of tabs) await expect(tab).toBeInViewport({ ratio: 1 });
 });
 
-test("a slow screen shows that it is loading, and no numbers", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+/** Opens Home on a connection that holds back Portfolio, or only what a tap on it asks for. Returns the way to let it through. */
+async function openHomeWithSlowPortfolio(page: Page, hold: "everything" | "the screen itself") {
   let release = () => {};
-  const held = new Promise<void>((resolve) => {
+  const released = new Promise<void>((resolve) => {
     release = resolve;
   });
   await page.route("**/portfolio**", async (route) => {
-    await held;
+    // The framework asks for the loading screen of every visible link ahead of a tap.
+    const isAhead = route.request().headers()["next-router-prefetch"] !== undefined;
+    if (hold === "everything" || !isAhead) await released;
     await route.continue();
   });
+  // Until the page has asked for that, a tap would load a whole new page instead.
+  const isReady = page.waitForRequest("**/portfolio**");
+  await page.goto("/");
+  await isReady;
+  return release;
+}
+
+test("a slow screen shows that it is loading, and no numbers", async ({ page }) => {
+  const release = await openHomeWithSlowPortfolio(page, "the screen itself");
   await page.getByRole("link", { name: "Portfolio", exact: true }).click();
   await expect(page.getByRole("main").getByText("Loading")).toBeVisible();
   await expect(page.locator("main [data-figure]")).toHaveCount(0);
   release();
   await expect(page.getByRole("table", { name: "Holdings, All accounts" })).toBeVisible();
 });
+
+for (const name of ["Portfolio", "Individual brokerage"]) {
+  test(`${name}: a tap is answered before the loading screen has arrived`, async ({ page }) => {
+    const release = await openHomeWithSlowPortfolio(page, "everything");
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page.getByRole("link", { name: `${name} loading` })).toBeVisible();
+    release();
+    await expect(page.getByRole("table", { name: /^Holdings/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /loading/ })).toHaveCount(0);
+  });
+}
 
 test("an address that does not exist gives a 404 and a way back", async ({ page, allowProblem }) => {
   allowProblem(/404/);

@@ -60,6 +60,7 @@ A chip covers a group of numbers that share a status, such as a table row. If on
 
 | State | What you see |
 |---|---|
+| Just pressed | On a slow connection the link stays marked until its screen starts to arrive |
 | Loading | Quiet lines where rows will be. No numbers |
 | Empty | One sentence that says what is missing |
 | Partial | The number, and under it the holdings it leaves out |

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Pending } from "../ui/pending";
 
 /** Only screens that exist. Screener and the More menu join when there is something in them. */
 const SCREENS = [
@@ -70,10 +71,11 @@ export function TabBar() {
             <Link
               href={href}
               aria-current={current ? "page" : undefined}
-              className="flex h-14 flex-col items-center justify-center gap-0.5 text-2xs text-soft aria-[current=page]:font-semibold aria-[current=page]:text-accent"
+              className="flex h-14 flex-col items-center justify-center gap-0.5 text-2xs text-soft has-data-pending:font-semibold has-data-pending:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-accent"
             >
               <Icon>{icon}</Icon>
               {name}
+              <Pending />
             </Link>
           </li>
         ))}
@@ -93,9 +95,10 @@ export function TopNav() {
             <Link
               href={href}
               aria-current={current ? "page" : undefined}
-              className="flex h-12 items-center border-b-2 border-transparent text-sm text-soft hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
+              className="flex h-12 items-center border-b-2 border-transparent text-sm text-soft hover:text-ink has-data-pending:border-control has-data-pending:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
             >
               {name}
+              <Pending />
             </Link>
           </li>
         ))}
