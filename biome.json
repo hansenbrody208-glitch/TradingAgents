@@ -4,6 +4,7 @@
   "files": {
     "includes": [
       "**",
+      "!!invest",
       "!dist",
       "!node_modules",
       "!coverage",

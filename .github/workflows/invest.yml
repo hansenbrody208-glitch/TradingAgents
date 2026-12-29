@@ -1,0 +1,116 @@
+# The investing app in invest/. It has its own packages, checks and tests, apart from the rest of this repository.
+name: Invest
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["invest/**", ".github/workflows/invest.yml"]
+  # Weekly, because a dependency can turn out to be vulnerable without anyone pushing anything.
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: invest-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: invest
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  check:
+    name: Types, lint, unit and database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: invest/.nvmrc
+          cache: npm
+          cache-dependency-path: invest/package-lock.json
+      - run: npm ci
+      - name: No dependency has a known vulnerability
+        run: npm audit
+      - run: npm run typecheck
+      - run: npm run lint
+      # The database tests run twice: on the in-memory database of Demo mode, and on the real one started above.
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: The migrations match the schema
+        run: |
+          npm run db:generate
+          git status --porcelain . | tee /dev/stderr | (! grep -q .)
+
+  screens:
+    name: Every screen, on an iPhone and a desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Has WebKit, the engine inside Safari. The version is the one of @playwright/test.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: invest/.nvmrc
+          cache: npm
+          cache-dependency-path: invest/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run e2e
+        env:
+          E2E_WEBKIT: "1"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: screens-report
+          path: invest/apps/web/playwright-report
+          retention-days: 7
+
+  sign-in:
+    name: Sign-in against a real Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: invest/.nvmrc
+          cache: npm
+          cache-dependency-path: invest/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e:live
+        env:
+          # Amazon's registry, the default, often turns GitHub's machines away for downloading too much.
+          SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: sign-in-report
+          path: invest/apps/web/playwright-report
+          retention-days: 7

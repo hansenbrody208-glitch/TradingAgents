@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>Offline</title>
+<style>
+  html { color-scheme: dark; background: #0b0b0b; color: #ededed; font: 16px/1.5 system-ui, sans-serif }
+  body { display: grid; min-height: 100dvh; margin: 0; place-content: center; padding: 1rem; max-width: 22rem; margin-inline: auto }
+  h1 { font-size: 1.125rem; margin: 0 }
+  p { color: #a6a6a6; font-size: .875rem }
+  button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid #6e6e6e; border-radius: 5px; background: none; color: inherit; font: inherit }
+  :focus-visible { outline: 2px solid #d9b3f7; outline-offset: 2px }
+</style>
+<main>
+  <h1>You are offline</h1>
+  <p>Your portfolio is not stored on this device, so there is nothing to show until you reconnect.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+</html>

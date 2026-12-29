@@ -1,0 +1,81 @@
+{
+  "asOf": "2026-12-28",
+  "accounts": [
+    {
+      "name": "Individual brokerage",
+      "kind": "brokerage",
+      "positions": [
+        { "symbol": "HLDN", "shares": "18.5", "averageCost": "96.40" },
+        { "symbol": "KSTL", "shares": "4.25", "averageCost": "342.10" },
+        { "symbol": "CRGN", "shares": "12.75", "averageCost": "71.35" },
+        { "symbol": "BAUS", "shares": "22", "averageCost": "58.90" },
+        { "symbol": "PLGC", "shares": "9.6", "averageCost": "84.25" },
+        { "symbol": "FNWK", "shares": "14", "averageCost": "69.80" },
+        { "symbol": "OSPY", "shares": "55.125", "averageCost": "18.65" },
+        { "symbol": "ARYU", "shares": "120.5", "averageCost": "12.30" },
+        { "symbol": "QLLN", "shares": "64", "averageCost": "9.85" },
+        { "symbol": "VNTB", "shares": "16.333333", "averageCost": "44.10" },
+        { "symbol": "DTMX", "shares": "6.5", "averageCost": "251.80" },
+        { "symbol": "TNRWQ", "shares": "40", "averageCost": "0.55" }
+      ]
+    },
+    {
+      "name": "Roth IRA",
+      "kind": "roth_ira",
+      "positions": [
+        { "symbol": "DTMX", "shares": "12.482", "averageCost": "238.15" },
+        { "symbol": "DINX", "shares": "35.75", "averageCost": "55.40" }
+      ]
+    },
+    { "name": "Joint brokerage", "kind": "brokerage", "positions": [] }
+  ],
+  "targets": {
+    "DTMX": "25",
+    "HLDN": "10",
+    "DINX": "10",
+    "CRGN": "9",
+    "KSTL": "8",
+    "BAUS": "8",
+    "PLGC": "8",
+    "FNWK": "6",
+    "OSPY": "5",
+    "MRGD": "5",
+    "ARYU": "3",
+    "QLLN": "3"
+  },
+  "watchlists": [
+    { "name": "Chips and networks", "symbols": ["HLDN", "KSTL", "MRGD", "OBLK"] },
+    { "name": "Software", "symbols": ["CRGN", "WRNX"] },
+    { "name": "Energy and materials", "symbols": ["PLGC", "SLPH", "GLSN", "COBL"] },
+    { "name": "Biotech", "symbols": ["ARYU", "TRVX"] },
+    { "name": "Space and robotics", "symbols": ["OSPY", "VNTB", "QLLN", "TDWR"] },
+    { "name": "Consumer and lending", "symbols": ["ELMH", "NVRN", "FNWK"] },
+    { "name": "To research", "symbols": [] }
+  ],
+  "manualPrices": [{ "symbol": "TNRWQ", "price": "0.21", "asOf": "2026-12-28T21:00:00Z" }],
+  "instruments": [
+    { "symbol": "ARYU", "name": "Aryuna Therapeutics" },
+    { "symbol": "BAUS", "name": "Bauerlein Systems ADR" },
+    { "symbol": "COBL", "name": "Cobaltine Mining" },
+    { "symbol": "CRGN", "name": "Cairngorm Cloud" },
+    { "symbol": "DINX", "name": "Datum International ETF" },
+    { "symbol": "DTMX", "name": "Datum Total Market ETF" },
+    { "symbol": "ELMH", "name": "Elmhearth Grocers" },
+    { "symbol": "FNWK", "name": "Fennwick Financial" },
+    { "symbol": "GLSN", "name": "Glassine Materials" },
+    { "symbol": "HLDN", "name": "Halden Semiconductor" },
+    { "symbol": "KSTL", "name": "Kestrel Lithography" },
+    { "symbol": "MRGD", "name": "Merrigold Devices" },
+    { "symbol": "NVRN", "name": "Nevarone Lending" },
+    { "symbol": "OBLK", "name": "Oblique Networks" },
+    { "symbol": "OSPY", "name": "Osprey Orbital" },
+    { "symbol": "PLGC", "name": "Pelagic Power" },
+    { "symbol": "QLLN", "name": "Quillon Quantum" },
+    { "symbol": "SLPH", "name": "Silphium Energy Storage" },
+    { "symbol": "TDWR", "name": "Tidewright Marine" },
+    { "symbol": "TNRWQ", "name": "Tanrow Solar" },
+    { "symbol": "TRVX", "name": "Trevanix Biosciences" },
+    { "symbol": "VNTB", "name": "Ventabren Robotics" },
+    { "symbol": "WRNX", "name": "Wrenfax Software" }
+  ]
+}
