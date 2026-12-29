@@ -8,7 +8,15 @@ import { countEmails, emptyMailbox, readEmail } from "./mailbox";
 const OWNER = "owner@example.com";
 const STRANGER = "stranger@example.com";
 
-const { MIGRATION_DATABASE_URL = "", SUPABASE_URL = "", SUPABASE_PUBLISHABLE_KEY = "" } = process.env;
+const {
+  MIGRATION_DATABASE_URL = "",
+  SITE_URL = "",
+  SUPABASE_URL = "",
+  SUPABASE_PUBLISHABLE_KEY = "",
+  SUPABASE_SECRET_KEY = "",
+  DATABASE_URL = "",
+  APP_SECRET = "",
+} = process.env;
 const admin = connect(MIGRATION_DATABASE_URL, { maxConnections: 1 });
 
 /** No earlier attempts, no email sent a moment ago, nothing in the mailbox. */
@@ -106,6 +114,34 @@ test("the link in the email needs a press, and works once", async ({ page, brows
   await expect(page.getByText(/That link did not work/)).toBeVisible();
 });
 
+test("the link in Supabase's own email works in the browser that asked for it, and in no other", async ({
+  page,
+  browser,
+}) => {
+  // What an unedited template sends, which is all a free project has until it gets its own mail server.
+  const askForStandardLink = async () => {
+    await page.goto("/login");
+    await askForCode(page, OWNER);
+    await expect(page.getByLabel("Code from the email")).toBeVisible();
+    const { link } = await readEmail();
+    const url = new URL("/auth/v1/verify", SUPABASE_URL);
+    url.searchParams.set("token", new URL(link).searchParams.get("token_hash") ?? "");
+    url.searchParams.set("type", "magiclink");
+    url.searchParams.set("redirect_to", `${SITE_URL}/auth/callback`);
+    return url.href;
+  };
+
+  const stranger = await browser.newContext();
+  const other = await stranger.newPage();
+  await other.goto(await askForStandardLink());
+  await expect(other).toHaveURL("/login?problem=link");
+  await stranger.close();
+
+  await startFresh();
+  await page.goto(await askForStandardLink());
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
+});
+
 test("another address gets the same answer, and no email", async ({ page }) => {
   await page.goto("/login");
   await askForCode(page, STRANGER);
@@ -176,6 +212,32 @@ test("a setting made on one device is there on the other", async ({ page, browse
   await other.getByRole("radio", { name: /Green and red/ }).check();
   await expect(other.locator("html")).toHaveAttribute("data-palette", "standard");
   await desktop.close();
+});
+
+test("no key and no server address reaches the browser", async ({ page }) => {
+  const bodies: Promise<string>[] = [];
+  page.on("response", (response) => bodies.push(response.text().catch(() => "")));
+  await signIn(page);
+  for (const path of SCREENS) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+  }
+  const everything = (await Promise.all(bodies)).join("\n");
+  // Proof that this looked at pages and scripts, not at nothing.
+  expect(everything).toContain("TNRWQ");
+  expect(everything).toContain("Could not refresh");
+
+  const secrets = {
+    SUPABASE_URL: new URL(SUPABASE_URL).host,
+    SUPABASE_PUBLISHABLE_KEY,
+    SUPABASE_SECRET_KEY,
+    DATABASE_URL: new URL(DATABASE_URL).password,
+    APP_SECRET,
+  };
+  for (const [name, value] of Object.entries(secrets)) {
+    expect(value, name).not.toBe("");
+    expect(everything.includes(value), `${name} was sent to the browser`).toBe(false);
+  }
 });
 
 test("signing out closes everything on this device", async ({ page }) => {
