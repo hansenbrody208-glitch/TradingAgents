@@ -1,0 +1,974 @@
+{
+  "id": "5216cb13-ad5e-4f4f-8188-82e5088a1a08",
+  "prevId": "f65a6e65-3d05-4bab-a4f3-f1df1ff3b26a",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "app.accounts": {
+      "name": "accounts",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "account_kind",
+          "typeSchema": "app",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "accounts_user_id_users_id_fk": {
+          "name": "accounts_user_id_users_id_fk",
+          "tableFrom": "accounts",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "accounts_user_id_name_key": {
+          "name": "accounts_user_id_name_key",
+          "columns": [
+            "user_id",
+            "name"
+          ],
+          "nullsNotDistinct": false
+        },
+        "accounts_id_user_id_key": {
+          "name": "accounts_id_user_id_key",
+          "columns": [
+            "id",
+            "user_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"accounts\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"accounts\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "accounts_name_length": {
+          "name": "accounts_name_length",
+          "value": "char_length(\"app\".\"accounts\".\"name\") between 1 and 80"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "app.allocation_targets": {
+      "name": "allocation_targets",
+      "schema": "app",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "instrument_id": {
+          "name": "instrument_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "percent": {
+          "name": "percent",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "allocation_targets_user_id_users_id_fk": {
+          "name": "allocation_targets_user_id_users_id_fk",
+          "tableFrom": "allocation_targets",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "allocation_targets_instrument_id_instruments_id_fk": {
+          "name": "allocation_targets_instrument_id_instruments_id_fk",
+          "tableFrom": "allocation_targets",
+          "columnsFrom": [
+            "instrument_id"
+          ],
+          "tableTo": "instruments",
+          "schemaTo": "market",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "allocation_targets_pkey": {
+          "name": "allocation_targets_pkey",
+          "columns": [
+            "user_id",
+            "instrument_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"allocation_targets\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"allocation_targets\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "allocation_targets_percent_range": {
+          "name": "allocation_targets_percent_range",
+          "value": "\"app\".\"allocation_targets\".\"percent\" > 0 and \"app\".\"allocation_targets\".\"percent\" <= 100"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "app.manual_prices": {
+      "name": "manual_prices",
+      "schema": "app",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "instrument_id": {
+          "name": "instrument_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price": {
+          "name": "price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'USD'"
+        },
+        "as_of": {
+          "name": "as_of",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "manual_prices_user_id_users_id_fk": {
+          "name": "manual_prices_user_id_users_id_fk",
+          "tableFrom": "manual_prices",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "manual_prices_instrument_id_instruments_id_fk": {
+          "name": "manual_prices_instrument_id_instruments_id_fk",
+          "tableFrom": "manual_prices",
+          "columnsFrom": [
+            "instrument_id"
+          ],
+          "tableTo": "instruments",
+          "schemaTo": "market",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "manual_prices_pkey": {
+          "name": "manual_prices_pkey",
+          "columns": [
+            "user_id",
+            "instrument_id",
+            "as_of"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"manual_prices\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"manual_prices\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "manual_prices_price_range": {
+          "name": "manual_prices_price_range",
+          "value": "\"app\".\"manual_prices\".\"price\" >= 0 and \"app\".\"manual_prices\".\"price\" < 'Infinity'"
+        },
+        "manual_prices_currency_format": {
+          "name": "manual_prices_currency_format",
+          "value": "\"app\".\"manual_prices\".\"currency\" ~ '^[A-Z]{3}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "app.position_snapshot_lines": {
+      "name": "position_snapshot_lines",
+      "schema": "app",
+      "columns": {
+        "snapshot_id": {
+          "name": "snapshot_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "instrument_id": {
+          "name": "instrument_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "average_cost": {
+          "name": "average_cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'USD'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "position_snapshot_lines_user_id_users_id_fk": {
+          "name": "position_snapshot_lines_user_id_users_id_fk",
+          "tableFrom": "position_snapshot_lines",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "position_snapshot_lines_instrument_id_instruments_id_fk": {
+          "name": "position_snapshot_lines_instrument_id_instruments_id_fk",
+          "tableFrom": "position_snapshot_lines",
+          "columnsFrom": [
+            "instrument_id"
+          ],
+          "tableTo": "instruments",
+          "schemaTo": "market",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "position_snapshot_lines_snapshot_fkey": {
+          "name": "position_snapshot_lines_snapshot_fkey",
+          "tableFrom": "position_snapshot_lines",
+          "columnsFrom": [
+            "snapshot_id",
+            "user_id"
+          ],
+          "tableTo": "position_snapshots",
+          "schemaTo": "app",
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "position_snapshot_lines_pkey": {
+          "name": "position_snapshot_lines_pkey",
+          "columns": [
+            "snapshot_id",
+            "instrument_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"position_snapshot_lines\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"position_snapshot_lines\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "position_snapshot_lines_quantity_range": {
+          "name": "position_snapshot_lines_quantity_range",
+          "value": "\"app\".\"position_snapshot_lines\".\"quantity\" > 0 and \"app\".\"position_snapshot_lines\".\"quantity\" < 'Infinity'"
+        },
+        "position_snapshot_lines_cost_range": {
+          "name": "position_snapshot_lines_cost_range",
+          "value": "\"app\".\"position_snapshot_lines\".\"average_cost\" >= 0 and \"app\".\"position_snapshot_lines\".\"average_cost\" < 'Infinity'"
+        },
+        "position_snapshot_lines_currency_format": {
+          "name": "position_snapshot_lines_currency_format",
+          "value": "\"app\".\"position_snapshot_lines\".\"currency\" ~ '^[A-Z]{3}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "app.position_snapshots": {
+      "name": "position_snapshots",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "as_of": {
+          "name": "as_of",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "position_snapshots_user_id_users_id_fk": {
+          "name": "position_snapshots_user_id_users_id_fk",
+          "tableFrom": "position_snapshots",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "position_snapshots_account_fkey": {
+          "name": "position_snapshots_account_fkey",
+          "tableFrom": "position_snapshots",
+          "columnsFrom": [
+            "account_id",
+            "user_id"
+          ],
+          "tableTo": "accounts",
+          "schemaTo": "app",
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "position_snapshots_account_id_as_of_key": {
+          "name": "position_snapshots_account_id_as_of_key",
+          "columns": [
+            "account_id",
+            "as_of"
+          ],
+          "nullsNotDistinct": false
+        },
+        "position_snapshots_id_user_id_key": {
+          "name": "position_snapshots_id_user_id_key",
+          "columns": [
+            "id",
+            "user_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"position_snapshots\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"position_snapshots\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "app.user_settings": {
+      "name": "user_settings",
+      "schema": "app",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "palette": {
+          "name": "palette",
+          "type": "palette",
+          "typeSchema": "app",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'standard'"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "user_settings_user_id_users_id_fk": {
+          "name": "user_settings_user_id_users_id_fk",
+          "tableFrom": "user_settings",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"user_settings\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"user_settings\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "app.watchlist_items": {
+      "name": "watchlist_items",
+      "schema": "app",
+      "columns": {
+        "watchlist_id": {
+          "name": "watchlist_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "instrument_id": {
+          "name": "instrument_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "watchlist_items_user_id_users_id_fk": {
+          "name": "watchlist_items_user_id_users_id_fk",
+          "tableFrom": "watchlist_items",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "watchlist_items_instrument_id_instruments_id_fk": {
+          "name": "watchlist_items_instrument_id_instruments_id_fk",
+          "tableFrom": "watchlist_items",
+          "columnsFrom": [
+            "instrument_id"
+          ],
+          "tableTo": "instruments",
+          "schemaTo": "market",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "watchlist_items_watchlist_fkey": {
+          "name": "watchlist_items_watchlist_fkey",
+          "tableFrom": "watchlist_items",
+          "columnsFrom": [
+            "watchlist_id",
+            "user_id"
+          ],
+          "tableTo": "watchlists",
+          "schemaTo": "app",
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "watchlist_items_pkey": {
+          "name": "watchlist_items_pkey",
+          "columns": [
+            "watchlist_id",
+            "instrument_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"watchlist_items\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"watchlist_items\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "app.watchlists": {
+      "name": "watchlists",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "watchlists_user_id_users_id_fk": {
+          "name": "watchlists_user_id_users_id_fk",
+          "tableFrom": "watchlists",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "watchlists_user_id_name_key": {
+          "name": "watchlists_user_id_name_key",
+          "columns": [
+            "user_id",
+            "name"
+          ],
+          "nullsNotDistinct": false
+        },
+        "watchlists_id_user_id_key": {
+          "name": "watchlists_id_user_id_key",
+          "columns": [
+            "id",
+            "user_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "owner only": {
+          "name": "owner only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"app\".\"watchlists\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"app\".\"watchlists\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "watchlists_name_length": {
+          "name": "watchlists_name_length",
+          "value": "char_length(\"app\".\"watchlists\".\"name\") between 1 and 80"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "market.instruments": {
+      "name": "instruments",
+      "schema": "market",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "symbol": {
+          "name": "symbol",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'USD'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "instruments_symbol_key": {
+          "name": "instruments_symbol_key",
+          "columns": [
+            "symbol"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "signed-in users can read": {
+          "name": "signed-in users can read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "instruments_symbol_format": {
+          "name": "instruments_symbol_format",
+          "value": "\"market\".\"instruments\".\"symbol\" ~ '^[A-Z][A-Z0-9.-]{0,9}$'"
+        },
+        "instruments_currency_format": {
+          "name": "instruments_currency_format",
+          "value": "\"market\".\"instruments\".\"currency\" ~ '^[A-Z]{3}$'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "private.allowed_emails": {
+      "name": "allowed_emails",
+      "schema": "private",
+      "columns": {
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "allowed_emails_lowercase": {
+          "name": "allowed_emails_lowercase",
+          "value": "\"private\".\"allowed_emails\".\"email\" = lower(\"private\".\"allowed_emails\".\"email\")"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "ops.rate_limits": {
+      "name": "rate_limits",
+      "schema": "ops",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "window_started_at": {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hits": {
+          "name": "hits",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "rate_limits_window_started_at_idx": {
+          "name": "rate_limits_window_started_at_idx",
+          "columns": [
+            {
+              "expression": "window_started_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {
+    "app.account_kind": {
+      "name": "account_kind",
+      "schema": "app",
+      "values": [
+        "brokerage",
+        "roth_ira"
+      ]
+    },
+    "app.palette": {
+      "name": "palette",
+      "schema": "app",
+      "values": [
+        "standard",
+        "colorblind"
+      ]
+    }
+  },
+  "schemas": {
+    "app": "app",
+    "market": "market",
+    "ops": "ops",
+    "private": "private"
+  },
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

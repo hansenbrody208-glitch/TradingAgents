@@ -1,0 +1,25 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // For running sign-in on your own computer, and for the sign-in test. Everything not listed here keeps
+  // Supabase's default. A hosted project is set up in its dashboard: README.md has the steps.
+  "project_id": "invest",
+  "db": { "major_version": 17 },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:3000/auth/callback"],
+    // Nobody can create an account. `npm run db:setup` creates the only one.
+    "enable_signup": false,
+    "rate_limit": { "email_sent": 30 },
+    "email": {
+      "enabled": true,
+      "otp_length": 6,
+      "otp_expiry": 600,
+      "template": {
+        "magic_link": {
+          "subject": "Your sign-in code",
+          "content_path": "./supabase/templates/sign-in.html"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "invest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private investing research platform. Read-only: it never places trades.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @invest/web",
+    "build": "npm run build -w @invest/web",
+    "start": "npm run start -w @invest/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "npm run e2e -w @invest/web --",
+    "e2e:live": "npm run e2e:live -w @invest/web --",
+    "db:generate": "npm run generate -w @invest/db",
+    "db:setup": "npm run setup -w @invest/db",
+    "db:seed": "npm run seed -w @invest/db --"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "22.20.8",
+    "fast-check": "5.0.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

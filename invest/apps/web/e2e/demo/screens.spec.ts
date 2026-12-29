@@ -1,0 +1,60 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, numbersWithoutStatus, SCREENS, smallTargets, test } from "../support";
+
+const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+for (const path of SCREENS) {
+  test.describe(path, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
+    });
+
+    test("shows a status for every number", async ({ page }) => {
+      expect(await numbersWithoutStatus(page)).toEqual([]);
+    });
+
+    test("says it is a demo and not advice", async ({ page }) => {
+      await expect(page.getByText("Demo mode: invented companies, simulated prices")).toBeInViewport();
+      await expect(page.getByText("Research tool, not financial advice.")).toBeAttached();
+    });
+
+    test("passes the accessibility rules", async ({ page }) => {
+      const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze();
+      expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join("\n")}`)).toEqual(
+        [],
+      );
+    });
+
+    test("fits the width of the screen", async ({ page }) => {
+      const overflow = await page.evaluate(() => {
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return scrollWidth - clientWidth;
+      });
+      expect(overflow).toBe(0);
+    });
+
+    test("has controls big enough for a finger", async ({ page, isMobile }) => {
+      test.skip(!isMobile, "A mouse is more precise");
+      expect(await smallTargets(page)).toEqual([]);
+    });
+  });
+}
+
+test("the navigation reaches every screen and marks the current one", async ({ page }) => {
+  await page.goto("/");
+  for (const name of ["Portfolio", "Markets", "Settings", "Home"]) {
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeAttached();
+    await expect(page.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+    await expect(page).toHaveTitle(`${name}, Basis`);
+  }
+});
+
+test("an address that does not exist gives a 404 and a way back", async ({ page, allowProblem }) => {
+  allowProblem(/404/);
+  const response = await page.goto("/nothing-here");
+  expect(response?.status()).toBe(404);
+  await page.getByRole("link", { name: "Go to Home" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
+});

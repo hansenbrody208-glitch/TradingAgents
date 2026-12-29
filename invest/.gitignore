@@ -1,0 +1,26 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets and private data. This repository is public: never commit either.
+.env
+.env.*
+!.env.example
+!.env.setup.example
+seed/portfolio.local.json
+seed/*.local.json
+*.local.csv
+
+# Local Supabase state
+supabase/.temp/
+supabase/.branches/
+supabase/signing_keys.json
+
+# Local demo database
+.data/
