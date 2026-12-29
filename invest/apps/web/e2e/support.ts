@@ -5,10 +5,16 @@ interface Problems {
   readonly allowed: RegExp[];
 }
 
+const ALWAYS_ALLOWED = [
+  /registration blocked by Playwright/,
+  // WebKit says this on every reload. It matters only to pages that share memory between threads.
+  /This document is not cross-origin isolated/,
+];
+
 /** Every test fails on a browser error, a script error or a blocked resource, even if the screen looks right. */
 export const test = base.extend<{ problems: Problems; allowProblem: (pattern: RegExp) => void }>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixture's dependencies from this pattern.
-  problems: async ({}, use) => use({ seen: [], allowed: [/registration blocked by Playwright/] }),
+  problems: async ({}, use) => use({ seen: [], allowed: [...ALWAYS_ALLOWED] }),
   allowProblem: ({ problems }, use) => use((pattern) => problems.allowed.push(pattern)),
   page: async ({ page, problems }, use) => {
     page.on("console", (message: ConsoleMessage) => {

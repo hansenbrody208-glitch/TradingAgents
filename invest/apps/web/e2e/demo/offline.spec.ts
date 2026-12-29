@@ -1,7 +1,8 @@
 import { expect, test } from "../support";
 
 test("says when the connection is gone, and keeps the numbers", async ({ page, context, allowProblem }) => {
-  allowProblem(/ERR_INTERNET_DISCONNECTED|ERR_FAILED/);
+  // What Chromium and WebKit say about requests that were under way.
+  allowProblem(/ERR_INTERNET_DISCONNECTED|ERR_FAILED|WebKit encountered an internal error/);
   await page.goto("/");
   await expect(page.getByText(/You are offline/)).toBeHidden();
   await context.setOffline(true);
