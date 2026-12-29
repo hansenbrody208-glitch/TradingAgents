@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, numbersWithoutStatus, SCREENS, smallTargets, test } from "../support";
+import { expect, numbersWithoutStatus, SCREENS, sidewaysScroll, smallTargets, test } from "../support";
 
 const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
@@ -27,11 +27,7 @@ for (const path of SCREENS) {
     });
 
     test("fits the width of the screen", async ({ page }) => {
-      const overflow = await page.evaluate(() => {
-        const { scrollWidth, clientWidth } = document.documentElement;
-        return scrollWidth - clientWidth;
-      });
-      expect(overflow).toBe(0);
+      expect(await sidewaysScroll(page)).toBe(0);
     });
 
     test("has controls big enough for a finger", async ({ page, isMobile }) => {
@@ -49,6 +45,15 @@ test("the navigation reaches every screen and marks the current one", async ({ p
     await expect(page.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     await expect(page).toHaveTitle(`${name}, Basis`);
   }
+});
+
+test("every list can be reached with a mouse, however many there are", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A finger scrolls the row of tabs");
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/markets");
+  const tabs = await page.getByRole("tab").all();
+  expect(tabs.length).toBeGreaterThan(5);
+  for (const tab of tabs) await expect(tab).toBeInViewport({ ratio: 1 });
 });
 
 test("a slow screen shows that it is loading, and no numbers", async ({ page }) => {

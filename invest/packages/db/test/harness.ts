@@ -77,6 +77,9 @@ async function createPglite(): Promise<TestDatabase> {
   });
 }
 
+/** Any number will do, as long as every test file asks for the same one. */
+const PREPARING = 1;
+
 async function createPostgres(url: string): Promise<TestDatabase> {
   const name = `invest_test_${randomUUID().replaceAll("-", "")}`;
   const root = postgres(url, { max: 1, onnotice: () => {} });
@@ -85,11 +88,16 @@ async function createPostgres(url: string): Promise<TestDatabase> {
   const adminUrl = new URL(url);
   adminUrl.pathname = `/${name}`;
   const admin = postgres(adminUrl.href, { max: 1, onnotice: () => {} });
-  await admin.unsafe(SUPABASE_SHIM);
-  for (const { sql } of migrations) await admin.unsafe(sql);
 
-  // Roles belong to the whole server, so test files running side by side must agree on the password.
-  await admin.unsafe("alter role app_server login password 'test-only'");
+  // Roles belong to the whole server, so test files running side by side take turns at creating them.
+  await root`select pg_advisory_lock(${PREPARING})`;
+  try {
+    await admin.unsafe(SUPABASE_SHIM);
+    for (const { sql } of migrations) await admin.unsafe(sql);
+    await admin.unsafe("alter role app_server login password 'test-only'");
+  } finally {
+    await root`select pg_advisory_unlock(${PREPARING})`;
+  }
   const serverUrl = new URL(adminUrl);
   serverUrl.username = "app_server";
   serverUrl.password = "test-only";

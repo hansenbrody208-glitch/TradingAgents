@@ -7,7 +7,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/migrations/meta", "!**/*.generated.ts", "!**/.next", "!**/public/sw.js"]
+    "includes": [
+      "**",
+      "!**/migrations/meta",
+      "!**/*.generated.ts",
+      "!**/.next",
+      "!**/public/sw.js",
+      "!**/*.md"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

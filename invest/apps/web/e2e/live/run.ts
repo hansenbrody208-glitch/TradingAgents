@@ -20,7 +20,6 @@ const NOT_NEEDED = [
   "realtime",
   "storage-api",
   "studio",
-  "supavisor",
   "vector",
 ];
 
@@ -67,9 +66,11 @@ process.env.DO_NOT_TRACK = "1";
 run("npx", [...SUPABASE, "start", "-x", NOT_NEEDED.join(",")], "read");
 const stack = stackSchema.parse(JSON.parse(run("npx", [...SUPABASE, "status", "-o", "json"], "read")));
 
+// The pooler in supabase/config.jsonc. It wants the project's name after the role, and calls this one pooler-dev.
 const appDatabase = new URL(stack.DB_URL);
-appDatabase.username = "app_server";
-appDatabase.password = randomBytes(24).toString("hex");
+appDatabase.port = "54329";
+appDatabase.username = "app_server.pooler-dev";
+appDatabase.password = "only-for-local-tests";
 
 // Every setting is given here, so nothing from .env.local or .env.setup can point these tests at a real project.
 Object.assign(process.env, {

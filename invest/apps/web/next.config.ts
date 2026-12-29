@@ -22,6 +22,9 @@ const config: NextConfig = {
     { source: "/:path*", headers: Object.entries(SECURITY_HEADERS).map(([key, value]) => ({ key, value })) },
   ],
   poweredByHeader: false,
+  // Without these two, `next dev` writes an AGENTS.md into the folder. CI and Dependabot watch for upgrades.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   typedRoutes: true,
   transpilePackages: ["@invest/core", "@invest/db", "@invest/finance", "@invest/providers"],
   // PGlite loads its WebAssembly from its own folder, so it must not be bundled.

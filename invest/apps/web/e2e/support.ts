@@ -12,7 +12,8 @@ export const test = base.extend<{ problems: Problems; allowProblem: (pattern: Re
   allowProblem: ({ problems }, use) => use((pattern) => problems.allowed.push(pattern)),
   page: async ({ page, problems }, use) => {
     page.on("console", (message: ConsoleMessage) => {
-      if (["error", "warning"].includes(message.type())) problems.seen.push(message.text());
+      const { url } = message.location();
+      if (["error", "warning"].includes(message.type())) problems.seen.push(`${message.text()} ${url}`);
     });
     page.on("pageerror", (error) => problems.seen.push(String(error)));
     await use(page);
@@ -60,6 +61,14 @@ export function numbersWithoutStatus(page: Page): Promise<string[]> {
         problems.push(`the chip for "${text}" needs both an icon and a word`);
     }
     return problems;
+  });
+}
+
+/** How far the whole page can be dragged sideways. Wide tables scroll inside their own box, so it should be 0. */
+export function sidewaysScroll(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
   });
 }
 

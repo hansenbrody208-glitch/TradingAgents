@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { sql } from "drizzle-orm";
-import { expect, numbersWithoutStatus, SCREENS, smallTargets, test } from "../support";
+import { expect, numbersWithoutStatus, SCREENS, sidewaysScroll, smallTargets, test } from "../support";
 import { listEmails } from "./mailbox";
 import { admin, askForCode, OWNER, readEmail, STRANGER, signIn, startFresh, typeCode } from "./session";
 
@@ -57,6 +57,7 @@ test("with no price provider, prices are missing and nothing is simulated", asyn
   for (const path of SCREENS) {
     await page.goto(path);
     expect(await numbersWithoutStatus(page), path).toEqual([]);
+    expect(await sidewaysScroll(page), path).toBe(0);
     await expect(page.getByText("Demo mode", { exact: false })).toHaveCount(0);
     if (path !== "/settings") await expect(page.getByText("Simulated", { exact: true })).toHaveCount(0);
   }
@@ -227,6 +228,7 @@ test("the sign-in screens are accessible and fit a phone", async ({ page }) => {
       name,
     ).toEqual([]);
     expect(await smallTargets(page), name).toEqual([]);
+    expect(await sidewaysScroll(page), name).toBe(0);
   };
   await page.goto("/login?problem=link");
   await check("email");

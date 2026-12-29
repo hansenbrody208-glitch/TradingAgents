@@ -37,6 +37,8 @@ test("can be installed: the manifest and every icon it names are there", async (
     expect(response.status(), src).toBe(200);
     expect(response.headers()["content-type"]).toBe("image/png");
   }
+  // Browsers ask for this one on their own when a page has no icon of its own, such as a JSON answer.
+  expect((await request.get("/favicon.ico")).status()).toBe(200);
 });
 
 test("asks search engines to stay away", async ({ request }) => {

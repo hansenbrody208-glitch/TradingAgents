@@ -36,7 +36,7 @@ export function Tabs({ label, tabs, parameter }: TabsProps) {
     <BaseTabs.Root value={current.id} onValueChange={(value) => choose(String(value))}>
       <BaseTabs.List
         aria-label={label}
-        className="-mx-4 flex gap-5 overflow-x-auto border-b border-line px-4 [scrollbar-width:none] md:mx-0 md:px-0"
+        className="-mx-4 flex gap-x-5 overflow-x-auto border-b border-line px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
       >
         {tabs.map(({ id, name }) => (
           <BaseTabs.Tab

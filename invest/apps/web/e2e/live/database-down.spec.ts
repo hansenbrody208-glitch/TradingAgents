@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, SCREENS, test } from "../support";
+import { expect, SCREENS, sidewaysScroll, test } from "../support";
 import { signIn, startFresh } from "./session";
 
 const PORT = 3001;
@@ -34,6 +34,7 @@ test("with the database down, every screen says so and none shows a number", asy
       await page.goto(`http://localhost:${PORT}${path}`);
       await expect(page.getByRole("heading", { name: "This screen could not load" })).toBeVisible();
       await expect(page.locator("[data-figure]")).toHaveCount(0);
+      expect(await sidewaysScroll(page), path).toBe(0);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id }) => id)).toEqual([]);
     }

@@ -94,8 +94,9 @@ export function StockTable<Row extends Stock>({
     enableMultiSort: false,
   });
 
+  // `relative` keeps the cells' hidden text inside the scroller. Without it, that text makes the page wider.
   return (
-    <section aria-label={caption} className="-mx-4 overflow-x-auto md:mx-0">
+    <section aria-label={caption} className="relative -mx-4 overflow-x-auto md:mx-0">
       <table className="w-full border-separate border-spacing-0 text-sm [&_td]:border-line [&_th]:border-line">
         <caption className="sr-only">{caption}</caption>
         <thead className="[&_th]:border-b">

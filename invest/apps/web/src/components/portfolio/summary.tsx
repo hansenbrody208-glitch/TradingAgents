@@ -21,7 +21,7 @@ export function Summary({ portfolio }: { portfolio: Portfolio }) {
   return (
     <section aria-labelledby="summary-title">
       <StatusScope reading={value} subject={`${name}, value`}>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 lg:min-h-11">
           <h2 id="summary-title" className="text-sm text-soft">
             {name}
           </h2>

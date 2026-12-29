@@ -21,6 +21,9 @@ export function connect(url: string, { caCertificate, maxConnections = 5 }: Conn
     // Supabase's transaction pooler gives each transaction a different server connection, which would not know
     // a statement prepared on another one.
     prepare: false,
+    // Without this, the driver opens a second connection to look up our enum types while a transaction waits.
+    // When the pooler has none to spare, nobody can finish. Enums are read as text either way.
+    fetch_types: false,
     connect_timeout: 10,
     idle_timeout: 30,
     ssl: caCertificate ? { ca: caCertificate, rejectUnauthorized: true } : isLocal ? false : "require",

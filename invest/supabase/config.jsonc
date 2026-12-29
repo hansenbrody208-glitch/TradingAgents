@@ -3,7 +3,11 @@
   // For running sign-in on your own computer, and for the sign-in test. Everything not listed here keeps
   // Supabase's default. A hosted project is set up in its dashboard: README.md has the steps.
   "project_id": "invest",
-  "db": { "major_version": 17 },
+  "db": {
+    "major_version": 17,
+    // The app connects through this, as it does on a hosted project.
+    "pooler": { "enabled": true, "port": 54329, "pool_mode": "transaction" }
+  },
   "auth": {
     "site_url": "http://localhost:3000",
     "additional_redirect_urls": ["http://localhost:3000/auth/callback"],
