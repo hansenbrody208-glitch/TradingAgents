@@ -2,7 +2,7 @@
 
 Demo mode needs none of these. Every key stays on the server.
 
-The sign-up addresses are the providers' usual ones. The network this was built in blocks them, so they have not been opened.
+The sign-up addresses are the providers' usual ones. Finnhub's answers. The network this was built in blocks the others, so they have not been checked.
 
 ## Now, to use your own portfolio
 
