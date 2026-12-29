@@ -4,7 +4,7 @@ A private investing research app for one person. It reads and calculates. It nev
 
 "Basis" is a working name. It is set in one place: `apps/web/src/lib/brand.ts`.
 
-**Phase 1 of 6 is done.** You can sign in and see your accounts, positions, targets and watchlists in a Postgres database, or run the whole app on invented data. No price provider is connected yet, so with your own portfolio every price reads "n/a" until Phase 2. [docs/architecture.md](docs/architecture.md) has the plan.
+**Phase 1 of 6 is done.** You can sign in and see your accounts, positions and watchlists, or run the whole app on invented data. No price provider is connected yet, so with your own portfolio every price reads "n/a" until Phase 2. [docs/architecture.md](docs/architecture.md) has the plan.
 
 ## Try it
 
@@ -106,6 +106,7 @@ Dotted lines arrive in Phase 2. [docs/architecture.md](docs/architecture.md) exp
 - Prices, charts, filings and everything built on them arrive from Phase 2 on.
 - Free data will not cover real-time prices for every name, intraday history, extended hours, forward estimates, over-the-counter stocks or a whole-market screener. [docs/data-sources.md](docs/data-sources.md) has the full list and what the app does instead.
 - Positions change only through the seed file until Phase 2. Watchlists can be read but not edited until Phase 5.
+- Your target allocation is loaded and stored, but no screen shows it yet. The drift view and the "off plan" label for positions without a target are part of Phase 2.
 - A company name shows only once it has been checked against the SEC's list. That is part of Phase 2.
 - It has not been run on a Mac yet. The lockfile has the Apple Silicon builds of every package that needs one.
 - Nothing has been deployed. Vercel, backups, a custom domain and costs are Phase 6, along with installing the app on an iPhone, which needs an https address.

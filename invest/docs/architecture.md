@@ -46,7 +46,7 @@ Live code is typed to `RealStatus`, which leaves SIMULATED out. Passing the simu
 | Phase | What it adds | State |
 |---|---|---|
 | 1. Foundation | Labels, calendar, database, sign-in, design, Demo mode, CI. Home, Portfolio, Markets and Settings | Done |
-| 2. Data and portfolio | Provider adapters, Data Health, checked tickers and names, manual prices, transactions, CSV import, returns, drift, contribution planner, core or speculative tags, export and delete | Next |
+| 2. Data and portfolio | Provider adapters, Data Health, checked tickers and names, manual prices, transactions, CSV import, returns, drift and "off plan" labels, contribution planner, core or speculative tags, export and delete | Next |
 | 3. Research | Charts, stock page, thesis and notes, financials, insiders, earnings, command palette, resizable panels | |
 | 4. Analysis | Valuation models, historical multiples, screener, ranked ideas, exposure, correlation, stress tests | |
 | 5. Planning and alerts | Monte Carlo, goals, watchlist editing, alerts by app, email and push | |
