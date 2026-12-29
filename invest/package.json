@@ -12,9 +12,9 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @invest/web",
-    "build": "npm run build -w @invest/web",
-    "start": "npm run start -w @invest/web",
+    "dev": "npm run dev -w @invest/web --",
+    "build": "npm run build -w @invest/web --",
+    "start": "npm run start -w @invest/web --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
     "format": "biome check --write .",

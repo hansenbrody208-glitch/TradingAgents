@@ -50,7 +50,7 @@ For a stock no provider covers, add a price to the seed file: `"manualPrices": [
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts the app for development |
+| `npm run dev` | Starts the app for development. For another port: `npm run dev -- -p 3001`. With your own portfolio, `SITE_URL` and the redirect URL in Supabase need the same port |
 | `npm run build`, `npm start` | Builds it, and runs the result |
 | `npm test` | Unit, type and database tests. The database is in memory |
 | `npm run e2e` | Opens every screen at iPhone and desktop size. Build first. Needs `npx playwright install chromium` once |
@@ -110,6 +110,7 @@ Dotted lines arrive in Phase 2. [docs/architecture.md](docs/architecture.md) exp
 - It has not been run on a Mac yet. The lockfile has the Apple Silicon builds of every package that needs one.
 - Nothing has been deployed. Vercel, backups, a custom domain and costs are Phase 6, along with installing the app on an iPhone, which needs an https address.
 - Supabase's free plan pauses a project after 7 idle days.
+- Next.js, the framework, sends its maker anonymous usage statistics from your computer. `npx next telemetry disable` turns that off.
 
 ## Documents
 
